@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "base_image": "python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df",
+  "image_id": "sha256:eda40ea2dafa468dd5fda317ecd7181d850187524f037ee629181669b698b592",
+  "built_at": "2026-11-23",
+  "max_age_days": 30,
+  "playwright_version": "1.55.0",
+  "chromium_version": "140.0.7339.16",
+  "chromium_revision": "chromium_headless_shell-1187",
+  "browser_sha256": "a6bd350a143a92159c12291f336d2f3cc65ea501e521070d9ebb596c8c90a2a7",
+  "driver_sha256": "df8e2e88892aad4a3d07f988a32da22bc32dcbf186db281fd97cf4b560298476",
+  "requirements_sha256": "22d2a1e8199587151ca8261105bf437afc3ef63c1b524e798a9284dfb1e86c04",
+  "seccomp_profile_sha256": "c6226cc85b095efaf5a497b46b6b91b307ea9246c9b095fe95fe875962a57b28",
+  "seccomp_baseline_sha256": "3320527d4568265ac97a077609b1bfd4cfd0d789eeb9239b7e094b1526675406",
+  "package_manifest_sha256": "0faa2fadee3c7522fa4a9d5f248ecae84d6541d6629e8b9bfc823776ea62efc8"
+}

@@ -1,0 +1,126 @@
+# Optional sandboxed JavaScript rendering. Nothing here starts unless this file AND the
+# `rendering` profile are used, and the worker only renders when the web-reader config sets
+# content.rendering.enabled (default false):
+#   docker compose -f compose.yaml [-f compose.live.yaml] -f compose.rendering.yaml \
+#     --profile rendering up -d
+# Prerequisites: secrets/render-control.txt (>= 32 random bytes, shared by web-reader and the
+# gateway only); a renderer image built and verified by scripts/build_renderer.py and tagged
+# ${RENDERER_IMAGE}; Docker with bridge gateway_mode_ipv4=isolated (checked at runtime: the
+# gateway reports renderer_unavailable when isolation, the sandbox or the lock is missing).
+x-render-environment: &render-environment
+  RENDER_PROXY: ${RENDER_NET_PREFIX:-10.250.1}.2:3128
+  RENDER_HANDOFF: http://${RENDER_NET_PREFIX:-10.250.1}.2:8791
+  RENDER_NETWORK_GATEWAY: ${RENDER_NET_PREFIX:-10.250.1}.1
+
+services:
+  web-reader:
+    networks:
+      render-control: {}
+    volumes:
+      - type: bind
+        source: ./secrets/render-control.txt
+        target: /run/secrets/render_control
+        read_only: true
+        bind:
+          create_host_path: false
+
+  render-gateway:
+    profiles: [rendering]
+    build:
+      context: .
+      target: web-reader
+    entrypoint: ["python", "-m", "job_watcher", "web-reader", "render-gateway"]
+    command: []
+    # Holds only the control secret: no database or broker credentials.
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1
+    pids_limit: 128
+    tmpfs: ["/tmp:size=16m,nosuid,nodev,noexec,mode=1777"]
+    environment:
+      RENDER_CONTROL_LISTEN: ${RENDER_CONTROL_PREFIX:-10.250.3}.2:8790
+      RENDER_PROXY_LISTEN: ${RENDER_NET_PREFIX:-10.250.1}.2:3128
+      RENDER_HANDOFF_LISTEN: ${RENDER_NET_PREFIX:-10.250.1}.2:8791
+      RENDER_NETWORK_GATEWAY: ${RENDER_NET_PREFIX:-10.250.1}.1
+      RENDER_SECRET_FILE: /run/secrets/render_control
+      RENDER_LOCK_FILE: /app/config/renderer.lock.json
+    volumes:
+      - type: bind
+        source: ./secrets/render-control.txt
+        target: /run/secrets/render_control
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./config/renderer.lock.json
+        target: /app/config/renderer.lock.json
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      render-control:
+        ipv4_address: ${RENDER_CONTROL_PREFIX:-10.250.3}.2
+      render:
+        ipv4_address: ${RENDER_NET_PREFIX:-10.250.1}.2
+      render-egress: {}
+    restart: unless-stopped
+    stop_grace_period: 40s
+
+  renderer:
+    profiles: [rendering]
+    image: ${RENDERER_IMAGE:-jobmagnique-renderer:locked}
+    pull_policy: never
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      # Docker default plus exactly clone/unshare/chroot (owner-accepted delta) so
+      # Chromium's own sandbox can start; never --no-sandbox.
+      - seccomp=./src/job_watcher/infrastructure/seccomp/renderer.json
+      - apparmor=docker-default
+    cpus: 1
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 256
+    tmpfs: ["/tmp:size=256m,nosuid,nodev,mode=1777"]
+    # No resolver: the browser reaches nothing but the gateway, by address.
+    dns: [127.0.0.1]
+    environment:
+      <<: *render-environment
+    networks:
+      render:
+        ipv4_address: ${RENDER_NET_PREFIX:-10.250.1}.10
+    depends_on: [render-gateway]
+    # One render per container: the driver exits after each job or idle period.
+    restart: always
+
+# IPv4-only by explicit choice: no render network ever gets an IPv6 address or route
+# (the gateway probe and the renderer self-test also fail closed on any global/ULA
+# IPv6 address or IPv6 default route on a render interface).
+networks:
+  render:
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: ${RENDER_NET_PREFIX:-10.250.1}.0/24
+  render-control:
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: ${RENDER_CONTROL_PREFIX:-10.250.3}.0/24
+  render-egress:
+    enable_ipv6: false

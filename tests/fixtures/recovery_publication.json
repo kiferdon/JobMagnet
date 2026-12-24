@@ -1,0 +1,22 @@
+{
+  "source_id": "sample-channel",
+  "external_id": "recovery",
+  "source_revision": 1,
+  "source_url": "https://careers.example.test/jobs/999",
+  "text": "Synthetic remote C++ engineering role",
+  "facts": {
+    "role": "Software Engineer",
+    "company": "Example",
+    "skills": [
+      "C++"
+    ],
+    "work_arrangement": "remote",
+    "hiring_countries": [
+      "GB"
+    ]
+  },
+  "published_at": "2026-10-20T08:00:00Z",
+  "discovered_at": "2026-10-20T08:01:00Z",
+  "ats_namespace": "example/jobs",
+  "employer_job_id": "999"
+}

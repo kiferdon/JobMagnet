@@ -1,0 +1,156 @@
+{
+  "sources": [
+    {
+      "id": "forcpp",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@forcpp",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "dev-connectablejobs",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@dev_connectablejobs",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "gdjobs",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@gdjobs",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "devzonegd",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@DevZoneGD",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "youritjob",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@youritjob",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "relocats",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@Relocats",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "gamedevjobs",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@Gamedevjobs",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "allgigs",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@allgigs",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "c-rabota",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@c_rabota",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "gamedev-and-tech-vacancy",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@GameDev_and_Tech_vacancy",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "gamedevjob",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@gamedevjob",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "cppdevjob",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@cppdevjob",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "ingamejob-dev",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@ingamejob_dev",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "young-gamedev",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@young_gamedev",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "forgamedev",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@forgamedev",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "ingamejob",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@ingamejob",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "g-jobbot",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@g_jobbot",
+      "peer_id": null,
+      "collection_reviewed": false
+    },
+    {
+      "id": "ue-pub",
+      "type": "telegram",
+      "enabled": false,
+      "address": "@ue_pub",
+      "peer_id": null,
+      "collection_reviewed": false
+    }
+  ],
+  "source_groups": {
+    "allgigs": [
+      "freelance"
+    ]
+  },
+  "passive_bots": [
+    "g-jobbot"
+  ]
+}

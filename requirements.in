@@ -1,0 +1,6 @@
+pydantic>=2,<3
+psycopg[binary]>=3,<4
+pika>=1,<2
+tzdata
+
+Telethon>=1.45,<2

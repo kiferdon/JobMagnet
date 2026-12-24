@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Local JobMagnique entry point; works from any working directory."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+from job_watcher.dashboard.launcher import main
+
+raise SystemExit(main(root=ROOT))

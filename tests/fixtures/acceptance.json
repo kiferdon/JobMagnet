@@ -1,0 +1,10 @@
+{
+  "expected_messages": 4,
+  "telegram_fixture": "telegram_publications.json",
+  "web_fixture": "web_publications.json",
+  "expected_categories": [
+    "strong",
+    "potential",
+    "rejected"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "phrasebook_version": 1,
+  "languages": {
+    "en": {"compiler": "pdflatex", "preamble": "\\usepackage[utf8]{inputenc}"},
+    "ru": {
+      "compiler": "xelatex",
+      "preamble": "\\usepackage{fontspec}\n\\usepackage{polyglossia}\n\\setdefaultlanguage{russian}\n\\setotherlanguage{english}\n\\setmainfont{DejaVu Sans}"
+    }
+  },
+  "phrases": [
+    {"en": "Alex", "ru": "Алекс"},
+    {"en": "Example", "ru": "Пример"},
+    {"en": "Summary", "ru": "Профессиональное резюме"},
+    {"en": "Work Experience", "ru": "Опыт работы"},
+    {"en": "Education", "ru": "Образование"},
+    {"en": "Skills", "ru": "Навыки"},
+    {"en": "Languages", "ru": "Языки"},
+    {"en": "Tools", "ru": "Инструменты"},
+    {"en": "Senior C++ Software Engineer", "ru": "Senior C++ Разработчик"},
+    {"en": "C++ Software Engineer", "ru": "C++ Разработчик"},
+    {"en": "Engineer", "ru": "Инженер"},
+    {"en": "Remote", "ru": "Удалённо"},
+    {"en": "present", "ru": "н.в."},
+    {"en": "University", "ru": "Университет"}
+  ],
+  "keep": ["Example Labs", "Example Works", "C++", "Python", "Git", "Linux"]
+}

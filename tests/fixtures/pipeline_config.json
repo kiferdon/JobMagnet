@@ -1,0 +1,105 @@
+{
+  "owner_id": "synthetic-owner",
+  "timezone": "Asia/Yekaterinburg",
+  "sources": [
+    {
+      "id": "sample-channel",
+      "type": "telegram",
+      "enabled": true
+    },
+    {
+      "id": "sample-web",
+      "type": "web",
+      "enabled": true
+    }
+  ],
+  "profiles": [
+    {
+      "id": "remote-cpp",
+      "name": "Remote C++",
+      "version": 1,
+      "enabled": true,
+      "required": [
+        {
+          "field": "skills",
+          "operator": "all_of",
+          "operand": [
+            "C++"
+          ]
+        },
+        {
+          "field": "work_arrangement",
+          "operator": "equals",
+          "operand": "remote"
+        }
+      ],
+      "stop_factors": [],
+      "preferences": [],
+      "unknown_policy": "potential",
+      "cv_references": [
+        "synthetic-cv:v1"
+      ]
+    },
+    {
+      "id": "systems-cpp",
+      "name": "Systems C++",
+      "version": 1,
+      "enabled": true,
+      "required": [
+        {
+          "field": "skills",
+          "operator": "all_of",
+          "operand": [
+            "C++"
+          ]
+        },
+        {
+          "field": "work_arrangement",
+          "operator": "equals",
+          "operand": "remote"
+        }
+      ],
+      "stop_factors": [],
+      "preferences": [],
+      "unknown_policy": "potential",
+      "cv_references": [
+        "synthetic-cv:v1"
+      ]
+    },
+    {
+      "id": "onsite-python",
+      "name": "Onsite Python",
+      "version": 1,
+      "enabled": true,
+      "required": [
+        {
+          "field": "skills",
+          "operator": "all_of",
+          "operand": [
+            "Python"
+          ]
+        },
+        {
+          "field": "work_arrangement",
+          "operator": "equals",
+          "operand": "on_site"
+        }
+      ],
+      "stop_factors": [],
+      "preferences": [],
+      "unknown_policy": "potential",
+      "cv_references": [
+        "synthetic-cv:v1"
+      ]
+    }
+  ],
+  "retry": {
+    "max_attempts": 5,
+    "delays_seconds": [
+      1,
+      5,
+      30,
+      120
+    ]
+  }
+}

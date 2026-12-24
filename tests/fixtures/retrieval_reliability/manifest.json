@@ -1,0 +1,153 @@
+[
+  {
+    "file": "multi_h1.html",
+    "split": "train",
+    "url": "https://studio.example/opportunities/42",
+    "role": true,
+    "identity": "requested",
+    "retained_restrictions": [
+      "Residents of Finland only.",
+      "No visa sponsorship.",
+      "Compensation EUR 60000–80000."
+    ]
+  },
+  {
+    "file": "russian_sections.html",
+    "split": "train",
+    "url": "https://studio.example/opportunities/42",
+    "role": true,
+    "identity": "requested",
+    "retained_restrictions": [
+      "Только резиденты Финляндии.",
+      "Без визовой поддержки."
+    ]
+  },
+  {
+    "file": "unicode_sections.html",
+    "split": "train",
+    "url": "https://studio.example/opportunities/42",
+    "role": true,
+    "identity": "requested",
+    "retained_restrictions": [
+      "Residents of Finland only.",
+      "No visa sponsorship.",
+      "Compensation EUR 60000–80000."
+    ]
+  },
+  {
+    "file": "nested_restrictions.html",
+    "split": "held_out",
+    "url": "https://studio.example/opportunities/42",
+    "role": true,
+    "identity": "requested",
+    "retained_restrictions": [
+      "Residents of Finland only.",
+      "No visa sponsorship.",
+      "Compensation EUR 60000–80000.",
+      "Permanent residence required.",
+      "No contractors.",
+      "Compensation is fixed."
+    ]
+  },
+  {
+    "file": "independent_roles.html",
+    "split": "train",
+    "url": "https://studio.example/opportunities/42",
+    "role": false,
+    "identity": "none",
+    "retained_restrictions": []
+  },
+  {
+    "file": "editorial.html",
+    "split": "train",
+    "url": "https://studio.example/opportunities/42",
+    "role": false,
+    "identity": "none",
+    "retained_restrictions": []
+  },
+  {
+    "file": "listing.html",
+    "split": "held_out",
+    "url": "https://studio.example/opportunities/42",
+    "role": false,
+    "identity": "none",
+    "retained_restrictions": []
+  },
+  {
+    "file": "contact.html",
+    "split": "held_out",
+    "url": "https://studio.example/opportunities/42",
+    "role": false,
+    "identity": "none",
+    "retained_restrictions": []
+  },
+  {
+    "file": "preview.html",
+    "split": "held_out",
+    "url": "https://studio.example/opportunities/42",
+    "role": false,
+    "identity": "none",
+    "retained_restrictions": []
+  },
+  {
+    "file": "login.html",
+    "split": "held_out",
+    "url": "https://studio.example/opportunities/42",
+    "role": false,
+    "identity": "none",
+    "retained_restrictions": []
+  },
+  {
+    "file": "recommendations.html",
+    "split": "held_out",
+    "url": "https://studio.example/opportunities/42",
+    "role": false,
+    "identity": "none",
+    "retained_restrictions": []
+  },
+  {
+    "file": "other_role_nested.html",
+    "split": "held_out",
+    "url": "https://studio.example/opportunities/42",
+    "role": false,
+    "identity": "none",
+    "retained_restrictions": []
+  },
+  {
+    "file": "unicode_heldout.html",
+    "split": "held_out",
+    "url": "https://studio.example/opportunities/42",
+    "role": true,
+    "identity": "requested",
+    "retained_restrictions": [
+      "Residents of Finland only.",
+      "No visa sponsorship.",
+      "Compensation EUR 60000–80000."
+    ]
+  },
+  {
+    "file": "captured_heading_shape.html",
+    "split": "train",
+    "url": "https://studio.example/opportunities/42",
+    "role": true,
+    "identity": "requested",
+    "retained_restrictions": [
+      "Lakeside – onsite – FullTime",
+      "Residents of Finland only.",
+      "No visa sponsorship.",
+      "Compensation EUR 60000–80000."
+    ]
+  },
+  {
+    "file": "description_heading.html",
+    "split": "train",
+    "url": "https://studio.example/opportunities/42",
+    "role": true,
+    "identity": "requested",
+    "retained_restrictions": [
+      "Residents of Finland only.",
+      "No visa sponsorship.",
+      "Location: Finland / Remote"
+    ]
+  }
+]

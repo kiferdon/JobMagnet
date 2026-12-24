@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "thresholds": {"soft": "0.55", "hard": "0.82", "partial": "0.40"},
+  "include_hard_matches": true,
+  "profiles": {"backend": 1},
+  "weights": {"backend": "1"},
+  "cases": [
+    {
+      "id": "api-engineer:1",
+      "title": "Synthetic API Engineer",
+      "url": "https://careers.example.test/jobs/api-engineer",
+      "results": [{"profile_id": "backend", "profile_version": 1, "score": "0.61", "eligibility": "unknown"}]
+    },
+    {
+      "id": "platform-engineer:1",
+      "title": "Synthetic Platform Engineer",
+      "url": "https://careers.example.test/jobs/platform-engineer",
+      "results": [{"profile_id": "backend", "profile_version": 1, "score": "0.91", "eligibility": "passed"}]
+    },
+    {
+      "id": "support-engineer:1",
+      "title": "Synthetic Support Engineer",
+      "url": "https://careers.example.test/jobs/support-engineer",
+      "results": [{"profile_id": "backend", "profile_version": 1, "score": "0.57", "eligibility": "passed"}]
+    },
+    {
+      "id": "developer-tools-engineer:1",
+      "title": "Synthetic Developer Tools Engineer",
+      "url": "https://careers.example.test/jobs/developer-tools-engineer",
+      "results": [{
+        "profile_id": "backend",
+        "profile_version": 1,
+        "score": "0.39",
+        "eligibility": "unknown",
+        "content_quality": "post_fallback"
+      }]
+    }
+  ]
+}

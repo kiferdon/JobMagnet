@@ -1,0 +1,16 @@
+{
+  "compiler_image_id": "sha256:418e23f84cb5fe44ee61a996244128e7f3f37e1256e4b0eebe7d75353a597fff",
+  "package_manifest_sha256": "7a343c3a4f2dca53732bf44c5951d680a189ca70bc782ba6a543122c98136d6b",
+  "packages": {
+    "cm-super": "0.3.4-17",
+    "fonts-dejavu-core": "2.37-8",
+    "lmodern": "2.005-1",
+    "poppler-utils": "25.03.0-5+deb13u4",
+    "texlive-fonts-extra": "2024.20250309-2",
+    "texlive-fonts-recommended": "2024.20250309-1",
+    "texlive-lang-cyrillic": "2024.20250309-1",
+    "texlive-latex-extra": "2024.20250309-2",
+    "texlive-xetex": "2024.20250309-1"
+  },
+  "package_manifest_format": "dpkg-query -W -f=${Package}=${Version}\\n"
+}

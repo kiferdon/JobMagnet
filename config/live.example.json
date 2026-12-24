@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "timezone": "Etc/UTC",
+  "quiet_hours": {"enabled": true, "start": "23:00", "end": "08:00"},
+  "reader_enabled": false,
+  "notifications_enabled": false,
+  "reader_credentials_file": "secrets/telegram-reader.json",
+  "bot_credentials_file": "secrets/telegram-bot.json",
+  "sources": [
+    {"id": "example-jobs", "address": "@example_jobs", "enabled": false}
+  ],
+  "profiles": [
+    {
+      "id": "remote-engineering",
+      "name": "Remote engineering",
+      "version": 1,
+      "required": [
+        {"field": "work_arrangement", "operator": "one_of", "operand": ["remote"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "source_id": "allowed",
+    "source_type": "telegram",
+    "external_id": "101",
+    "source_revision": 1,
+    "publication_url": "https://t.me/example/101",
+    "application_url": "https://careers.example.test/jobs/42",
+    "text": "Role: C++ engineer\nSkills: C++\nWork arrangement: remote",
+    "published_at": "2026-10-23T06:00:00Z",
+    "discovered_at": "2026-10-23T06:00:01Z"
+  }
+]

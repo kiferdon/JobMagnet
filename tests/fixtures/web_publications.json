@@ -1,0 +1,60 @@
+[
+  {
+    "source_id": "sample-web",
+    "external_id": "cross-source",
+    "source_revision": 1,
+    "source_url": "https://careers.example.test/jobs/42",
+    "text": "Synthetic remote C++ engineering role",
+    "facts": {
+      "role": "Software Engineer",
+      "company": "Example",
+      "skills": [
+        "C++"
+      ],
+      "work_arrangement": "remote",
+      "hiring_countries": [
+        "GB"
+      ]
+    },
+    "published_at": "2026-10-20T08:00:00Z",
+    "discovered_at": "2026-10-20T08:01:00Z",
+    "ats_namespace": "example/jobs",
+    "employer_job_id": "42"
+  },
+  {
+    "source_id": "sample-web",
+    "external_id": "other-employer",
+    "source_revision": 1,
+    "source_url": "https://careers.example.test/jobs/42",
+    "text": "Synthetic remote C++ engineering role",
+    "facts": {
+      "role": "Engineer",
+      "company": "Other",
+      "skills": [
+        "C++"
+      ],
+      "work_arrangement": "remote"
+    },
+    "published_at": "2026-10-20T08:00:00Z",
+    "discovered_at": "2026-10-20T08:01:00Z",
+    "ats_namespace": "other/jobs",
+    "employer_job_id": "42"
+  },
+  {
+    "source_id": "sample-web",
+    "external_id": "onsite",
+    "source_revision": 1,
+    "source_url": "https://careers.example.test/jobs/42",
+    "text": "Synthetic remote C++ engineering role",
+    "facts": {
+      "skills": [
+        "Python"
+      ],
+      "work_arrangement": "on_site"
+    },
+    "published_at": "2026-10-20T08:00:00Z",
+    "discovered_at": "2026-10-20T08:01:00Z",
+    "ats_namespace": "example/jobs",
+    "employer_job_id": "47"
+  }
+]

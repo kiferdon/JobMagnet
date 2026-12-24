@@ -1,0 +1,188 @@
+x-role-environment: &role-environment
+  TELEGRAM_READER_RUNTIME_PASSWORD: ${TELEGRAM_READER_RUNTIME_PASSWORD:?Generate .env first}
+  TELEGRAM_READER_MIGRATOR_PASSWORD: ${TELEGRAM_READER_MIGRATOR_PASSWORD:?Generate .env first}
+  WEB_READER_RUNTIME_PASSWORD: ${WEB_READER_RUNTIME_PASSWORD:?Generate .env first}
+  WEB_READER_MIGRATOR_PASSWORD: ${WEB_READER_MIGRATOR_PASSWORD:?Generate .env first}
+  MATCHER_RUNTIME_PASSWORD: ${MATCHER_RUNTIME_PASSWORD:?Generate .env first}
+  MATCHER_MIGRATOR_PASSWORD: ${MATCHER_MIGRATOR_PASSWORD:?Generate .env first}
+  TELEGRAM_BOT_RUNTIME_PASSWORD: ${TELEGRAM_BOT_RUNTIME_PASSWORD:?Generate .env first}
+  TELEGRAM_BOT_MIGRATOR_PASSWORD: ${TELEGRAM_BOT_MIGRATOR_PASSWORD:?Generate .env first}
+
+  APPLICATION_WRITER_RUNTIME_PASSWORD: ${APPLICATION_WRITER_RUNTIME_PASSWORD:-}
+  APPLICATION_WRITER_MIGRATOR_PASSWORD: ${APPLICATION_WRITER_MIGRATOR_PASSWORD:-}
+  MATCHER_ASSISTANT_PASSWORD: ${MATCHER_ASSISTANT_PASSWORD:-}
+  TELEGRAM_BOT_ASSISTANT_PASSWORD: ${TELEGRAM_BOT_ASSISTANT_PASSWORD:-}
+  APPLICATION_WRITER_ASSISTANT_PASSWORD: ${APPLICATION_WRITER_ASSISTANT_PASSWORD:-}
+
+x-app: &app
+  depends_on:
+    bootstrap:
+      condition: service_completed_successfully
+    rabbitmq:
+      condition: service_healthy
+  networks: [internal]
+  stop_grace_period: 30s
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:17.7-alpine@sha256:bb377b7239d2774ac8cc76f481596ce96c5a6b5e9d141f6d0a0ee371a6e7c0f2}
+    environment:
+      POSTGRES_USER: job_watcher_admin
+      POSTGRES_DB: job_watcher
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U job_watcher_admin -d job_watcher"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [internal]
+
+  rabbitmq:
+    image: ${RABBITMQ_IMAGE:-rabbitmq:4.2.1-alpine@sha256:3b083ad0dce914e61c0b1984bf18a4f805fd1bf1206aac209e3ea48ce725549e}
+    environment:
+      RABBITMQ_DEFAULT_USER: job_watcher
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Generate .env first}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      # Each ping boots an Erlang VM (~11 s CPU); probe often only while starting.
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+    networks: [internal]
+
+  bootstrap:
+    build:
+      context: .
+      target: migration
+    environment:
+      <<: *role-environment
+      JOB_WATCHER_ADMIN_DSN: postgresql://job_watcher_admin:${POSTGRES_PASSWORD:?Generate .env first}@postgres/job_watcher
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [internal]
+    restart: "no"
+
+  tests:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    environment:
+      <<: *role-environment
+      JOB_WATCHER_TEST_ADMIN_DSN: postgresql://job_watcher_admin:${POSTGRES_PASSWORD:?Generate .env first}@postgres/job_watcher
+      JOB_WATCHER_TEST_BROKER_URL: amqp://job_watcher:${RABBITMQ_PASSWORD:?Generate .env first}@rabbitmq:5672/%2F
+      JOB_WATCHER_TEST_ISOLATED: "1"
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    networks: [internal]
+
+  telegram-reader:
+    <<: *app
+    build:
+      context: .
+      target: telegram-reader
+    environment:
+      JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
+      JOB_WATCHER_DATABASE_DSN: postgresql://telegram_reader_runtime:${TELEGRAM_READER_RUNTIME_PASSWORD:?Generate .env first}@postgres/job_watcher
+      JOB_WATCHER_BROKER_URL: amqp://job_watcher:${RABBITMQ_PASSWORD:?Generate .env first}@rabbitmq:5672/%2F
+    healthcheck:
+      test: ["CMD", "python", "-m", "job_watcher", "telegram-reader", "health"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+
+  web-reader:
+    <<: *app
+    build:
+      context: .
+      target: web-reader
+    environment:
+      JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
+      JOB_WATCHER_DATABASE_DSN: postgresql://web_reader_runtime:${WEB_READER_RUNTIME_PASSWORD:?Generate .env first}@postgres/job_watcher
+      JOB_WATCHER_BROKER_URL: amqp://job_watcher:${RABBITMQ_PASSWORD:?Generate .env first}@rabbitmq:5672/%2F
+    healthcheck:
+      test: ["CMD", "python", "-m", "job_watcher", "web-reader", "health"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+
+  matcher:
+    <<: *app
+    build:
+      context: .
+      target: matcher
+    environment:
+      JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
+      JOB_WATCHER_DATABASE_DSN: postgresql://matcher_runtime:${MATCHER_RUNTIME_PASSWORD:?Generate .env first}@postgres/job_watcher
+      JOB_WATCHER_ASSISTANT_DSN: postgresql://matcher_assistant:${MATCHER_ASSISTANT_PASSWORD:-}@postgres/job_watcher
+      JOB_WATCHER_BROKER_URL: amqp://job_watcher:${RABBITMQ_PASSWORD:?Generate .env first}@rabbitmq:5672/%2F
+    healthcheck:
+      test: ["CMD", "python", "-m", "job_watcher", "matcher", "health"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+
+  telegram-bot:
+    <<: *app
+    build:
+      context: .
+      target: telegram-bot
+    environment:
+      JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
+      JOB_WATCHER_DATABASE_DSN: postgresql://telegram_bot_runtime:${TELEGRAM_BOT_RUNTIME_PASSWORD:?Generate .env first}@postgres/job_watcher
+      JOB_WATCHER_ASSISTANT_DSN: postgresql://telegram_bot_assistant:${TELEGRAM_BOT_ASSISTANT_PASSWORD:-}@postgres/job_watcher
+      JOB_WATCHER_BROKER_URL: amqp://job_watcher:${RABBITMQ_PASSWORD:?Generate .env first}@rabbitmq:5672/%2F
+    healthcheck:
+      test: ["CMD", "python", "-m", "job_watcher", "telegram-bot", "health"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+
+  application-writer:
+    <<: *app
+    profiles: [writer]
+    build:
+      context: .
+      target: application-writer
+    environment:
+      JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
+      JOB_WATCHER_DATABASE_DSN: postgresql://application_writer_runtime:${APPLICATION_WRITER_RUNTIME_PASSWORD:-}@postgres/job_watcher
+      JOB_WATCHER_ASSISTANT_DSN: postgresql://application_writer_assistant:${APPLICATION_WRITER_ASSISTANT_PASSWORD:-}@postgres/job_watcher
+      JOB_WATCHER_BROKER_URL: amqp://job_watcher:${RABBITMQ_PASSWORD:?Generate .env first}@rabbitmq:5672/%2F
+    healthcheck:
+      test: ["CMD", "python", "-m", "job_watcher", "application-writer", "health"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+
+networks:
+  internal:
+    internal: true
+    # A plain internal bridge still exposes host services bound to 0.0.0.0 through its
+    # gateway address; isolated mode gives the bridge no host address at all.
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

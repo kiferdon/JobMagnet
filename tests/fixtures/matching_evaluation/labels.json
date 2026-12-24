@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "verdicts": {
+    "api-engineer:1": "apply",
+    "platform-engineer:1": "apply",
+    "support-engineer:1": "skip",
+    "developer-tools-engineer:1": "review"
+  }
+}

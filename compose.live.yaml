@@ -1,0 +1,73 @@
+# docker compose -f compose.yaml -f compose.live.yaml ...
+# Generate private/live files first; required UID/GID must own the private files.
+services:
+  postgres:
+    restart: unless-stopped
+  rabbitmq:
+    restart: unless-stopped
+  telegram-reader:
+    user: "${JOB_WATCHER_UID:?Set the private-file owner UID}:${JOB_WATCHER_GID:?Set its GID}"
+    environment:
+      JOB_WATCHER_CONFIG: /app/config/live.json
+    volumes:
+      - ./private/live/telegram-reader.json:/app/config/live.json:ro
+      - ./secrets/telegram-reader.json:/run/secrets/telegram-reader.json:ro
+      - ./private/telegram-session:/app/private/telegram-session
+    networks: [internal, telegram-egress]
+    restart: unless-stopped
+  matcher:
+    user: "${JOB_WATCHER_UID:?Set the private-file owner UID}:${JOB_WATCHER_GID:?Set its GID}"
+    environment:
+      JOB_WATCHER_CONFIG: /app/config/live.json
+    volumes:
+      - ./private/live/matcher.json:/app/config/live.json:ro
+    restart: unless-stopped
+  telegram-bot:
+    # Allow the application's 10-second supervisor grace to finish before SIGKILL.
+    stop_grace_period: 20s
+    user: "${JOB_WATCHER_UID:?Set the private-file owner UID}:${JOB_WATCHER_GID:?Set its GID}"
+    environment:
+      JOB_WATCHER_CONFIG: /app/config/live.json
+    volumes:
+      - ./private/live/telegram-bot.json:/app/config/live.json:ro
+      - ./secrets/telegram-bot.json:/run/secrets/telegram-bot.json:ro
+      - type: bind
+        source: ./private/writer-bot
+        target: /run/writer-reader
+        read_only: true
+    networks: [internal, telegram-egress]
+    restart: unless-stopped
+  web-reader:
+    profiles: [hirify]
+    user: "${JOB_WATCHER_UID:?Set the private-file owner UID}:${JOB_WATCHER_GID:?Set its GID}"
+    environment:
+      JOB_WATCHER_CONFIG: /app/config/live.json
+    volumes:
+      - ./private/live/web-reader.json:/app/config/live.json:ro
+      - type: bind
+        source: ./secrets/hirify-key.txt
+        target: /run/secrets/hirify-key.txt
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./private/hirify:/app/private/hirify:ro
+    ports: ["127.0.0.1:8788:8788"]
+    networks: [internal, telegram-egress]
+    restart: unless-stopped
+  application-writer:
+    user: "${JOB_WATCHER_UID:?Set the private-file owner UID}:${JOB_WATCHER_GID:?Set its GID}"
+    environment:
+      JOB_WATCHER_CONFIG: /app/config/live.json
+    volumes:
+      - ./private/live/application-writer.json:/app/config/live.json:ro
+      - ./my/experience.md:/app/my/experience.md:ro
+      - ./private/writer/templates:/app/private/writer/templates:ro
+      - ./private/writer/artifacts:/app/private/writer/artifacts
+      - ./private/backups/writer:/app/private/backups/writer
+      - ./secrets/writer-service.json:/run/secrets/writer-service.json:ro
+    restart: unless-stopped
+networks:
+  telegram-egress:
+    # A stable bridge name lets the host firewall drop new connections from it to the host.
+    driver_opts:
+      com.docker.network.bridge.name: jm-egress
