@@ -13,7 +13,7 @@ workflow, communication) and applies here too; read it first. Requirements are i
 ```bash
 # Dev setup (once)
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.lock
+.venv/bin/python -m pip install -r requirements/requirements-dev.lock
 .venv/bin/python -m pip install --no-build-isolation --no-deps -e .
 
 # Full unit/integration discovery (DB/broker cases skip without infra env vars)
@@ -34,9 +34,9 @@ python3 scripts/run_integration.py
 
 Never point broker tests at the live broker (isolated tests purge queues), and
 never print resolved Compose config (it contains passwords). The live install is
-driven by `./jobmagnique start|status|stop|terminal` (dashboard at
+driven by `./jobmagnet start|status|stop|terminal` (dashboard at
 `127.0.0.1:8787`) with Compose project `jobmagnique-live` over `compose.yaml` +
-`compose.live.yaml`.
+`docker/compose.live.yaml`.
 
 ## Architecture
 
@@ -69,7 +69,7 @@ Key cross-cutting pieces:
   `jobs.py` (durable jobs, retry/backoff, failed-job replay), `runtime.py`
   (service loop and health).
 - **AI work runs on the host, not in containers**: the dashboard
-  (`dashboard/`, launched by `./jobmagnique`) runs Codex CLI workers
+  (`dashboard/`, launched by `./jobmagnet`) runs Codex CLI workers
   (ChatGPT-authenticated, no paid fallback) that claim/complete work through
   service CLI commands (`codex-claim`/`codex-complete`, `writer-claim`/...).
   Vacancy text is untrusted model input; outputs are validated.

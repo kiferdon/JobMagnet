@@ -6,13 +6,13 @@ Run commands from the repository root under the installation's normal user.
 
 | Command | Behavior |
 | --- | --- |
-| `./jobmagnique start` | Start services and all configured host AI workers. |
-| `./jobmagnique stop` | Stop monitoring/dashboard; keep persistent data. |
-| `./jobmagnique restart` | Restart application containers and host workers. |
-| `./jobmagnique status` | Inspect sources, delivery and matching state. |
-| `./jobmagnique` | Open and authenticate the local vacancy dashboard. |
-| `./jobmagnique terminal` | Open the service console. |
-| `./jobmagnique logs` | Follow application logs; Ctrl+C leaves services running. |
+| `./jobmagnet start` | Start services and all configured host AI workers. |
+| `./jobmagnet stop` | Stop monitoring/dashboard; keep persistent data. |
+| `./jobmagnet restart` | Restart application containers and host workers. |
+| `./jobmagnet status` | Inspect sources, delivery and matching state. |
+| `./jobmagnet` | Open and authenticate the local vacancy dashboard. |
+| `./jobmagnet terminal` | Open the service console. |
+| `./jobmagnet logs` | Follow application logs; Ctrl+C leaves services running. |
 
 Closing the browser leaves monitoring running. After a host reboot, run `start`
 again: container restart policies do not start host Codex workers. `--no-open`
@@ -79,8 +79,8 @@ are running:
 ```bash
 export JOB_WATCHER_UID=$(id -u)
 export JOB_WATCHER_GID=$(id -g)
-docker compose -p jobmagnique-live -f compose.yaml -f compose.live.yaml up -d --no-deps --no-build --force-recreate --wait telegram-bot
-./jobmagnique start
+docker compose -p jobmagnique-live -f compose.yaml -f docker/compose.live.yaml up -d --no-deps --no-build --force-recreate --wait telegram-bot
+./jobmagnet start
 ```
 
 For source, profile or code changes, back up first and use a coordinated drain
@@ -439,7 +439,7 @@ Use `codex.max_single_input_characters` to allow a larger budget for one vacancy
 without growing multi-vacancy batches. For the audited prompts, use 50,000 for
 `max_input_characters` and 55,000 for `max_single_input_characters`. Work above
 both budgets stays queued with its full text and resumes when the budget fits.
-`./jobmagnique status` shows how many current Codex jobs are held for this reason.
+`./jobmagnet status` shows how many current Codex jobs are held for this reason.
 
 Check `codex login status` under the same user as the launcher. Keep worker logs
 and credentials private. Account eligibility and limits must be checked for the
@@ -490,7 +490,7 @@ configuration changes before approval. Its proposals/backups live under
 public access or another user's credentials.
 
 The optional writer needs confirmed `my/experience.md`, registered
-templates and a locally built `Dockerfile.latex` image. Use
+templates and a locally built `docker/latex.Dockerfile` image. Use
 `.venv/bin/python -m scripts.prepare_writer --help` for setup and
 `.venv/bin/python -m scripts.backup_writer --help` for scoped backup/restore.
 Generate PDF explicitly, review claims/layout and submit applications yourself.
@@ -550,13 +550,13 @@ They need no database credentials.
 | `experience-rescope [--apply]` | Move inventory `Scope: role:…` lines to start-year IDs. Without `--apply` it only prints the mapping; with it, a private copy goes to `private/backups/resumes/` first. |
 
 The live writer mounts `experience.md` as a single file. It sees a rewritten inventory
-only after `./jobmagnique restart`.
+only after `./jobmagnet restart`.
 
 Publishing needs the database, so it runs inside the live writer:
 
 ```bash
 JOB_WATCHER_UID=$(id -u) JOB_WATCHER_GID=$(id -g) docker compose -p jobmagnique-live \
-  -f compose.yaml -f compose.live.yaml exec -T application-writer \
+  -f compose.yaml -f docker/compose.live.yaml exec -T application-writer \
   python -m job_watcher application-writer publish-templates
 ```
 
@@ -610,7 +610,7 @@ applied** records the owner's explicit assertion.
 
 ## Diagnose and recover
 
-Check `./jobmagnique status` and current timestamps in the terminal. Container
+Check `./jobmagnet status` and current timestamps in the terminal. Container
 health alone does not prove Telegram or model connectivity. Historical error
 lines remain after successful recovery. A successful source scan clears its
 current error. Sender `waiting` means no completed send, not a confirmed delivery.
@@ -680,7 +680,7 @@ current error. Sender `waiting` means no completed send, not a confirmed deliver
 Invoke service commands through the live Compose project, for example:
 
 ```bash
-docker compose -p jobmagnique-live -f compose.yaml -f compose.live.yaml exec -T telegram-bot python -m job_watcher telegram-bot status
+docker compose -p jobmagnique-live -f compose.yaml -f docker/compose.live.yaml exec -T telegram-bot python -m job_watcher telegram-bot status
 ```
 
 A backlog of retry/status events is not a backlog of distinct vacancies. Repeated
@@ -703,7 +703,7 @@ cannot be repaired by restoring the application's backup.
 
 ## Development and validation
 
-Python dependencies are locked in `requirements.lock` and `requirements-dev.lock`.
+Python dependencies are locked in `requirements/requirements.lock` and `requirements/requirements-dev.lock`.
 Install development dependencies as described in README. Services own their
 schemas and exchange versioned durable events; do not read another service's
 tables from application code. Preserve the writer's `ArtifactStore` and exchange
@@ -782,9 +782,9 @@ services (new migrations and roles apply only from a rebuilt bootstrap image),
 run bootstrap, then restart the services:
 
 ```bash
-docker compose -p jobmagnique-live -f compose.yaml -f compose.live.yaml build bootstrap matcher telegram-bot application-writer
-docker compose -p jobmagnique-live -f compose.yaml -f compose.live.yaml run --rm bootstrap
-./jobmagnique stop && ./jobmagnique start
+docker compose -p jobmagnique-live -f compose.yaml -f docker/compose.live.yaml build bootstrap matcher telegram-bot application-writer
+docker compose -p jobmagnique-live -f compose.yaml -f docker/compose.live.yaml run --rm bootstrap
+./jobmagnet stop && ./jobmagnet start
 ```
 
 ### Preparing a CV from an owner-supplied job link

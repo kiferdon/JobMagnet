@@ -22,10 +22,10 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: requirements-dev.lock
+          cache-dependency-path: requirements/requirements-dev.lock
       - name: Install locked dependencies
         run: |
-          python -m pip install -r requirements-dev.lock
+          python -m pip install -r requirements/requirements-dev.lock
           python -m pip install --no-build-isolation --no-deps -e .
           python -m pip check
       - name: Lint and check formatting

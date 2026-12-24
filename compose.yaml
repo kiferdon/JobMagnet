@@ -59,6 +59,7 @@ services:
   bootstrap:
     build:
       context: .
+      dockerfile: docker/app.Dockerfile
       target: migration
     environment:
       <<: *role-environment
@@ -73,6 +74,7 @@ services:
     profiles: [test]
     build:
       context: .
+      dockerfile: docker/app.Dockerfile
       target: test
     environment:
       <<: *role-environment
@@ -90,6 +92,7 @@ services:
     <<: *app
     build:
       context: .
+      dockerfile: docker/app.Dockerfile
       target: telegram-reader
     environment:
       JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
@@ -107,6 +110,7 @@ services:
     <<: *app
     build:
       context: .
+      dockerfile: docker/app.Dockerfile
       target: web-reader
     environment:
       JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
@@ -124,6 +128,7 @@ services:
     <<: *app
     build:
       context: .
+      dockerfile: docker/app.Dockerfile
       target: matcher
     environment:
       JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
@@ -142,6 +147,7 @@ services:
     <<: *app
     build:
       context: .
+      dockerfile: docker/app.Dockerfile
       target: telegram-bot
     environment:
       JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json
@@ -161,6 +167,7 @@ services:
     profiles: [writer]
     build:
       context: .
+      dockerfile: docker/app.Dockerfile
       target: application-writer
     environment:
       JOB_WATCHER_CONFIG: /app/fixtures/pipeline_config.json

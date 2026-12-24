@@ -24,7 +24,8 @@ class ProjectBridge:
         self.env_file = env_file
         self.project = project
         self.compose_files = list(
-            compose_files or [self.root / "compose.yaml", self.root / "compose.live.yaml"]
+            compose_files
+            or [self.root / "compose.yaml", self.root / "docker" / "compose.live.yaml"]
         )
 
     def compose_prefix(self):
