@@ -350,7 +350,7 @@ def run_stage(project, directory, env_path, log):
     def compose(overlay_name, args, timeout=900):
         command = [
             "docker", "compose", "--project-directory", str(ROOT),
-            "-f", str(ROOT / "compose.yaml"), "-f", str(ROOT / "compose.rendering.yaml"),
+            "-f", str(ROOT / "compose.yaml"), "-f", str(ROOT / "docker" / "compose.rendering.yaml"),
             "-f", str(directory / overlay_name), "--env-file", str(env_path), "-p", project,
             "--profile", "rendering", *args,
         ]  # fmt: skip

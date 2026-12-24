@@ -185,7 +185,7 @@ def wait_operation(provider, action):
 
 
 def main(argv=None, *, root=None):
-    parser = argparse.ArgumentParser(description="JobMagnique local monitor and live terminal")
+    parser = argparse.ArgumentParser(description="JobMagnet local monitor and live terminal")
     parser.add_argument(
         "command",
         nargs="?",
@@ -201,7 +201,7 @@ def main(argv=None, *, root=None):
     root = Path(root or Path(__file__).resolve().parents[3]).resolve()
     if args.command == "help":
         print(
-            "JobMagnique: start | stop | restart | status [--json] | logs | dashboard | terminal | help\n"
+            "JobMagnet: start | stop | restart | status [--json] | logs | dashboard | terminal | help\n"
             "The dashboard has live vacancies, real logs, and Start/Stop controls.\n"
             "stop preserves data. Telegram: /overview /monitor /cancel /status /pause /resume /help."
         )

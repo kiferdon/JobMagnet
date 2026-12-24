@@ -74,7 +74,7 @@ def check_assistant_deployment(root, project, directory, env_file, generated, lo
             access.mkdir(mode=0o700)
             mounts.append(f"{access}:/run/writer-reader:ro")
         services[service] = {"volumes": mounts}
-    # Same per-run egress bridge name as run_integration.py: compose.live.yaml pins a fixed
+    # Same per-run egress bridge name as run_integration.py: docker/compose.live.yaml pins a fixed
     # name for the host firewall, which would collide with a running live install.
     networks = {
         "telegram-egress": {
@@ -90,7 +90,12 @@ def check_assistant_deployment(root, project, directory, env_file, generated, lo
     bridge = ProjectBridge(
         directory,
         project=project,
-        compose_files=[root / "compose.yaml", root / "compose.live.yaml", overlay, reset],
+        compose_files=[
+            root / "compose.yaml",
+            root / "docker" / "compose.live.yaml",
+            overlay,
+            reset,
+        ],
         env_file=env_file,
     )
     # Keep optional Hirify disabled and do not mount a real Hirify key.

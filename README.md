@@ -1,4 +1,4 @@
-# JobMagnique
+# JobMagnet
 
 A personal job monitor with Telegram sources, multiple search profiles, AI
 matching, a local dashboard and scheduled digests. Optional CV preparation uses
@@ -10,8 +10,10 @@ On Linux with Python 3.11+ and Docker Engine with Compose/Buildx, run from the
 repository root:
 
 ```bash
+git clone https://github.com/kiferdon/JobMagnet.git
+cd JobMagnet
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.lock
+.venv/bin/python -m pip install -r requirements/requirements-dev.lock
 .venv/bin/python -m pip install --no-build-isolation --no-deps -e .
 .venv/bin/python -m pip check
 .venv/bin/python scripts/run_integration.py
@@ -39,14 +41,14 @@ before configuring a live source.
 ## Run this installation
 
 ```bash
-./jobmagnique start
-./jobmagnique status
-./jobmagnique stop
+./jobmagnet start
+./jobmagnet status
+./jobmagnet stop
 ```
 
 `status` shows service issues, the latest scheduled digest and its next run,
 Telegram source errors, and outstanding work. The web-reader line counts records
-created in the past seven days. Use `./jobmagnique status --json` for the full
+created in the past seven days. Use `./jobmagnet status --json` for the full
 diagnostic snapshot.
 
 `start` restores Docker services and the host AI workers. Run it after a host
@@ -54,9 +56,9 @@ reboot: Docker can restart containers by itself, but it does not start those
 workers. Closing the dashboard leaves monitoring running. Stopping preserves
 messages, queues, Telegram sessions and progress.
 
-The dashboard is at `http://127.0.0.1:8787`. Open it through `./jobmagnique` to
-sign in locally. Use `./jobmagnique terminal` for service status and errors.
-For a headless host, use `./jobmagnique start --no-open` and a trusted SSH tunnel.
+The dashboard is at `http://127.0.0.1:8787`. Open it through `./jobmagnet` to
+sign in locally. Use `./jobmagnet terminal` for service status and errors.
+For a headless host, use `./jobmagnet start --no-open` and a trusted SSH tunnel.
 Never expose the dashboard or Docker socket publicly.
 
 The [operations guide](docs/operations.md) covers missed messages, configuration,
@@ -90,7 +92,9 @@ Install the Python dependencies as in the synthetic quickstart. Install the
 Codex CLI under the same user that runs the launcher. Each live installation
 requires its own Telegram account/API application, output bot and eligible
 Codex account. Host workers use ChatGPT-authenticated Codex.
-One live installation is supported per Docker daemon.
+One live installation is supported per Docker daemon. The Compose project
+name remains `jobmagnique-live` so existing volumes and containers retain
+their project identity.
 
 ```bash
 python3 scripts/create_local_env.py
@@ -141,10 +145,10 @@ See the operations guide before enabling content matching, assistant or writer.
 .venv/bin/python scripts/prepare_live_runtime.py --config config/live.local.json
 export JOB_WATCHER_UID=$(id -u)
 export JOB_WATCHER_GID=$(id -g)
-docker compose -p jobmagnique-live -f compose.yaml -f compose.live.yaml up -d --wait postgres rabbitmq
-docker compose -p jobmagnique-live -f compose.yaml -f compose.live.yaml run --build --rm bootstrap
-docker compose -p jobmagnique-live -f compose.yaml -f compose.live.yaml build telegram-reader web-reader matcher telegram-bot
-./jobmagnique start
+docker compose -p jobmagnique-live -f compose.yaml -f docker/compose.live.yaml up -d --wait postgres rabbitmq
+docker compose -p jobmagnique-live -f compose.yaml -f docker/compose.live.yaml run --build --rm bootstrap
+docker compose -p jobmagnique-live -f compose.yaml -f docker/compose.live.yaml build telegram-reader web-reader matcher telegram-bot
+./jobmagnet start
 ```
 
 Send `/start` to your output bot, then `/status` and `/overview`. Bootstrap is

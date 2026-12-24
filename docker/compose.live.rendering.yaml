@@ -1,4 +1,4 @@
-# Live-only additions to compose.rendering.yaml (used by the dashboard when the web-reader
+# Live-only additions to docker/compose.rendering.yaml (used by the dashboard when the web-reader
 # config enables rendering). A stable bridge name lets the host firewall drop direct new
 # connections from the gateway's egress network to the host, as it does for jm-egress.
 networks:

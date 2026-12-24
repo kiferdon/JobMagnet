@@ -1,7 +1,7 @@
 # Optional sandboxed JavaScript rendering. Nothing here starts unless this file AND the
 # `rendering` profile are used, and the worker only renders when the web-reader config sets
 # content.rendering.enabled (default false):
-#   docker compose -f compose.yaml [-f compose.live.yaml] -f compose.rendering.yaml \
+#   docker compose -f compose.yaml [-f docker/compose.live.yaml] -f docker/compose.rendering.yaml \
 #     --profile rendering up -d
 # Prerequisites: secrets/render-control.txt (>= 32 random bytes, shared by web-reader and the
 # gateway only); a renderer image built and verified by scripts/build_renderer.py and tagged
@@ -28,6 +28,7 @@ services:
     profiles: [rendering]
     build:
       context: .
+      dockerfile: docker/app.Dockerfile
       target: web-reader
     entrypoint: ["python", "-m", "job_watcher", "web-reader", "render-gateway"]
     command: []

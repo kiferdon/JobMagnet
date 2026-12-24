@@ -48,7 +48,7 @@ def service_command(root, command, payload=None, timeout=30):
         "-f",
         str(root / "compose.yaml"),
         "-f",
-        str(root / "compose.live.yaml"),
+        str(root / "docker" / "compose.live.yaml"),
     ]
     try:
         return compose_command(

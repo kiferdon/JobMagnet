@@ -68,7 +68,7 @@ def cleanup_project_networks(project, *, runner=subprocess.run):
 def build_compiler_image(project, log, *, runner=subprocess.run):
     image = validate_project_name(project) + "-latex:local"
     result = runner(
-        ["docker", "build", "-q", "-f", "Dockerfile.latex", "-t", image, "."],
+        ["docker", "build", "-q", "-f", "docker/latex.Dockerfile", "-t", image, "."],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -372,7 +372,7 @@ def main(argv=None):
             )
             overlay_services = synthetic_live_overlay(directory, generated)
             live_overlay = Path(directory) / "live-test.json"
-            # compose.live.yaml pins the egress bridge name for the host firewall; a fixed
+            # docker/compose.live.yaml pins the egress bridge name for the host firewall; a fixed
             # name would collide with a running live install, so use a per-run name.
             live_overlay.write_text(
                 json.dumps(
@@ -390,7 +390,7 @@ def main(argv=None):
             )
             live_prefix_args = prefix + [
                 "-f",
-                str(ROOT / "compose.live.yaml"),
+                str(ROOT / "docker" / "compose.live.yaml"),
                 "-f",
                 str(live_overlay),
             ]

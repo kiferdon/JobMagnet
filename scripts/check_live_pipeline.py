@@ -78,7 +78,7 @@ def live_smoke(args):
         "-f",
         str(ROOT / "compose.yaml"),
         "-f",
-        str(ROOT / "compose.live.yaml"),
+        str(ROOT / "docker" / "compose.live.yaml"),
     ]
     if args.project:
         prefix += ["-p", args.project]

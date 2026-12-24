@@ -348,8 +348,8 @@ class LauncherTests(unittest.TestCase):
             provider = ComposeProvider(
                 root, popen=lambda args, **kw: commands.append(args) or Process()
             )
-            self.assertIn(str(root / "compose.rendering.yaml"), provider.prefix)
-            self.assertIn(str(root / "compose.live.rendering.yaml"), provider.prefix)
+            self.assertIn(str(root / "docker" / "compose.rendering.yaml"), provider.prefix)
+            self.assertIn(str(root / "docker" / "compose.live.rendering.yaml"), provider.prefix)
             self.assertEqual(provider.prefix[-2:], ["--profile", "rendering"])
             with patch("job_watcher.dashboard.worker_lifecycle.ensure_worker"):
                 provider.control("start")
@@ -364,7 +364,7 @@ class LauncherTests(unittest.TestCase):
     def test_launcher_help_is_real_and_does_not_require_private_configuration(self):
         root = Path(__file__).resolve().parents[2]
         result = subprocess.run(
-            [str(root / "jobmagnique"), "help"],
+            [str(root / "jobmagnet"), "help"],
             cwd="/tmp",
             text=True,
             capture_output=True,

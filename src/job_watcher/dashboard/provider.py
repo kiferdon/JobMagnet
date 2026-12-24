@@ -27,13 +27,13 @@ def rendering_enabled(root):
 def live_compose_arguments(root):
     """Compose files (and profile) for the live project; rendering adds its overlays."""
     root = Path(root)
-    arguments = ["-f", str(root / "compose.yaml"), "-f", str(root / "compose.live.yaml")]
+    arguments = ["-f", str(root / "compose.yaml"), "-f", str(root / "docker" / "compose.live.yaml")]
     if rendering_enabled(root):
         arguments += [
             "-f",
-            str(root / "compose.rendering.yaml"),
+            str(root / "docker" / "compose.rendering.yaml"),
             "-f",
-            str(root / "compose.live.rendering.yaml"),
+            str(root / "docker" / "compose.live.rendering.yaml"),
             "--profile",
             "rendering",
         ]
