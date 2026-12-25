@@ -34,6 +34,21 @@ _CANONICAL = {
     )
 }
 _SEPARATORS = re.compile(r"[,;|•·\n]+\s*")
+_CPP_VERSION = r"`?C\+\+\s*(?P<version>98|03|11|14|17|20|23|26)`?"
+_CPP_LABEL = r"`?C\+\+`?"
+_SKILLS_TARGET = r"(?: in (?:the )?(?:skills|(?:programming )?languages)(?: section| list| row)?)"
+_RESUME_TARGET = rf"(?:{_SKILLS_TARGET}| in (?:the )?(?:generated )?(?:CV|resume|résumé))"
+_CPP_WORDING_REQUESTS = tuple(
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        rf"(?:please\s+)?(?:replace|change) {_CPP_VERSION} (?:with|to) {_CPP_LABEL}{_RESUME_TARGET}?",
+        rf"(?:please\s+)?(?:name|use|write) {_CPP_LABEL},? (?:not|instead of) {_CPP_VERSION}{_SKILLS_TARGET}?",
+        rf"there is still {_CPP_VERSION}{_SKILLS_TARGET}",
+        rf"{_CPP_VERSION}\s*(?:→|->)\s*{_CPP_LABEL}{_SKILLS_TARGET}?",
+        rf"(?:замени|заменить) {_CPP_VERSION} на {_CPP_LABEL}"
+        r"(?: в (?:навыках|резюме|списке языков программирования))?",
+    )
+)
 
 
 def _canonical(token):
@@ -48,13 +63,12 @@ def _languages(text):
     return list(dict.fromkeys(_canonical(match[0]) for match in _LANGUAGE_TOKEN.finditer(text)))
 
 
-def _rows(template):
+def _rows(source, bindings=()):
     """Read the same grouped Skills rows that registration recognizes.
 
     An adjacent bold word elsewhere in a document is not a skills category.
     This also sees fixed rows which registration intentionally left unbound.
     """
-    source = template.source
     spans = scan_latex(source)
     document = next(
         (
@@ -108,11 +122,12 @@ def _rows(template):
             content_start = start + heading.arguments[0][1] + 1
             while content_start < stop and source[content_start] in " :\t\n":
                 content_start += 1
-            binding = next((b for b in template.bindings if content_start <= b.start < stop), None)
+            binding = next((b for b in bindings if content_start <= b.start < stop), None)
             rows.append(
                 dict(
                     label=label,
                     binding_id=binding.id if binding else None,
+                    content_span=(content_start, stop),
                     fixed_languages=[]
                     if binding
                     else _languages(plain_latex(source[content_start:stop])),
@@ -122,7 +137,7 @@ def _rows(template):
 
 
 def presentation_context(template):
-    rows = _rows(template)
+    rows = _rows(template.source, template.bindings)
     return dict(
         policy_version=PRESENTATION_POLICY_VERSION,
         dedicated_language_rows=[
@@ -141,6 +156,28 @@ def presentation_context(template):
             if row["label"].casefold() in _CORE_LABELS and row["binding_id"]
         ],
     )
+
+
+def apply_language_wording(source, owner_instructions):
+    """Apply explicit display-only replacements to standalone items in language rows."""
+    instruction = " ".join(owner_instructions.split()).rstrip(".!")
+    request = next(
+        (match for pattern in _CPP_WORDING_REQUESTS if (match := pattern.fullmatch(instruction))),
+        None,
+    )
+    if request is None:
+        return source
+    version = request["version"]
+    item = re.compile(
+        rf"(?<![^,;|•·])(\s*)C\+\+\s*{version}(?=\s*(?:[,;|•·]|\.?\s*$))",
+        re.IGNORECASE,
+    )
+    for row in reversed(_rows(source)):
+        if row["label"].casefold() in _LANGUAGE_LABELS:
+            start, end = row["content_span"]
+            replacement = item.sub(r"\g<1>C++", source[start:end])
+            source = source[:start] + replacement + source[end:]
+    return source
 
 
 def _scope(content, template):

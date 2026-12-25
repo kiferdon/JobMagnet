@@ -393,7 +393,9 @@ def render_template(
     *,
     excluded_roles=None,
     headline: str | None = None,
+    owner_instructions: str = "",
 ) -> str:
+    from .presentation import apply_language_wording
     from .tailoring import TextEntry, render_entry
 
     def render_value(value):
@@ -468,7 +470,7 @@ def render_template(
     result = template.source
     for start, end, replacement in edits:
         result = result[:start] + replacement + result[end:]
-    return result
+    return apply_language_wording(result, owner_instructions)
 
 
 def template_facts(template: TemplateSnapshot):
