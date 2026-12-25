@@ -281,6 +281,7 @@ def run_writer_once(
                         content.binding_content(),
                         excluded_roles=content.excluded_roles,
                         headline=content.headline,
+                        owner_instructions=claim.request.instructions,
                     )
                 )
                 try:

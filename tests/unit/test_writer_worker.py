@@ -153,6 +153,47 @@ class WriterWorkerTests(unittest.TestCase):
             {"CV_en_v1.pdf", "CV_en_v1.zip"},
         )
 
+    def test_owner_revision_applies_language_wording_to_the_fixed_row_at_compile_time(self):
+        baseline = self.claim.template.baseline_pdf
+        self.claim = presentation_claim(self.claim, self.root)
+        template = self.claim.template.model_copy(
+            update={"baseline_pdf": baseline, "baseline_pages": 1, "compiler_image_id": IMAGE}
+        )
+        self.assertNotIn("C++20", " ".join(binding.original_text for binding in template.bindings))
+        answer = tailored_answer()
+        answer["blocks"][0]["entries"][0]["text"] = "Built systems with C++20."
+        request = self.claim.request.model_copy(update={"revision": 2, "parent_job_id": uuid4()})
+        self.claim = self.claim.model_copy(update={"template": template, "inference": answer})
+        for instructions, expected in (
+            ("Name C++, not C++20 in the skills section.", "C++"),
+            ("There is still C++20 in the Programming languages list", "C++"),
+            ("Replace C++20 with C++ in Skills.", "C++"),
+            ("Change C++20 to C++ in the generated resume.", "C++"),
+            ("`C++20` → `C++`", "C++"),
+            ("Заменить C++20 на C++ в навыках.", "C++"),
+            ("Keep C++20 in the Programming languages list.", "C++20"),
+            ("", "C++20"),
+        ):
+            with self.subTest(instructions=instructions):
+                self.claim = self.claim.model_copy(
+                    update={
+                        "request": request.model_copy(update={"instructions": instructions}),
+                        "text": "Replace C++20 with C++ in Skills.",
+                    }
+                )
+                self.phase["result"] = None
+
+                def compile_source(bundle, settings):
+                    source = (bundle / "main.tex").read_text()
+                    self.assertIn(r"{\textbf{Languages:} " + expected + r", C\#, Python}", source)
+                    self.assertIn("Built systems with C++20.", source)
+                    return CompiledResume(
+                        pdf=b"%PDF-synthetic", source_zip=b"synthetic", text="", pages=1
+                    )
+
+                self.assertTrue(self.run_once(compiler=compile_source))
+                self.assertIsNotNone(self.phase["result"])
+
     def test_pdf_is_named_after_the_candidate_and_header_role(self):
         from unittest import mock
 
